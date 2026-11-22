@@ -42,7 +42,7 @@ from horus_ai.evaluation import (
 from horus_ai.features.config import FeatureConfig
 from horus_ai.features.dataset import build_feature_matrix
 from horus_ai.features.stretches import find_stretches
-from horus_ai.features.training_set import TrainingSet, build_training_set
+from horus_ai.features.training_set import build_training_set
 from horus_ai.features.window import ALL_FEATURE_NAMES, N_ALL_FEATURES
 from horus_ai.models.base import BaseDetector
 from horus_ai.models.isolation_forest import IsolationForestDetector
@@ -193,52 +193,6 @@ def _split_stretches(
             + ", ".join(missing)
         )
     return result
-
-
-def _build_training_set_for_segments(
-    recording: AlignedRecording,
-    segments: Sequence[tuple[int, int]],
-    *,
-    attacked: np.ndarray,
-    window_size: int,
-    stride: int,
-) -> TrainingSet:
-    """Build windows independently for each segment."""
-    parts = []
-    for segment_id, (start, end) in enumerate(segments):
-        part = build_training_set(
-            recording.offsets_ns[start:end],
-            recording.freq_ppb[start:end],
-            recording.path_delay_ns[start:end],
-            np.ones_like(recording.offsets_ns[start:end], dtype=bool),
-            attacked[start:end],
-            window_size=window_size,
-            stride=stride,
-        )
-        if len(part.X) == 0:
-            continue
-        parts.append(
-            TrainingSet(
-                part.X,
-                part.y,
-                part.target,
-                np.full(len(part.X), segment_id, dtype=int),
-            )
-        )
-
-    if not parts:
-        return TrainingSet(
-            np.empty((0, N_ALL_FEATURES)),
-            np.empty(0, dtype=bool),
-            np.empty(0, dtype=int),
-            np.empty(0, dtype=int),
-        )
-    return TrainingSet(
-        np.vstack([part.X for part in parts]),
-        np.concatenate([part.y for part in parts]),
-        np.concatenate([part.target for part in parts]),
-        np.concatenate([part.stretch for part in parts]),
-    )
 
 
 def _build_window_run(
@@ -432,12 +386,19 @@ def train(
     )
 
     clean_attacked = np.zeros_like(recording.offsets_ns, dtype=bool)
-    training_set = _build_training_set_for_segments(
-        recording,
-        splits["train"],
-        attacked=clean_attacked,
+    train_locked = np.zeros_like(recording.offsets_ns, dtype=bool)
+    for start, end in splits["train"]:
+        train_locked[start:end] = True
+    training_set = build_training_set(
+        recording.offsets_ns,
+        recording.freq_ppb,
+        recording.path_delay_ns,
+        train_locked,
+        clean_attacked,
         window_size=config.feature.window_size,
         stride=config.stride,
+        timestamps_s=recording.timestamps_s,
+        max_gap_s=config.max_gap_s,
     )
     if len(training_set.X) == 0:
         raise ValueError("training split produced no usable feature windows")
