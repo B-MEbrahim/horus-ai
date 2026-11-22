@@ -1,3 +1,16 @@
+"""Convert tower measurement windows into ordered detection features.
+
+This module summarizes a fixed-size window of tower measurements containing
+offset, frequency, and path-delay values.  ``window_to_features`` validates
+the input and computes per-tower statistics such as levels, variability,
+trend, and step changes.  ``cross_tower_features`` compares the selected
+tower's offset with the median offset of its peers at each moment, capturing
+relative drift, jumps, and noise while limiting the influence of one bad peer.
+``window_to_all_features`` combines both groups into the 15-value vector used
+by the detector.  The feature-name tuples define the output order, which must
+remain stable because trained models depend on each column's meaning.
+"""
+
 import numpy as np
 
 # Order matters: the model learns "column 4 means offset_slope".
