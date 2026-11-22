@@ -3,7 +3,7 @@ from typing import NamedTuple
 import numpy as np
 
 from horus_ai.features.dataset import build_feature_matrix
-from horus_ai.features.stretches import find_locked_stretches
+from horus_ai.features.stretches import find_locked_stretches, find_stretches
 from horus_ai.features.window import N_ALL_FEATURES
 
 
@@ -22,6 +22,8 @@ def build_training_set(
     attacked: np.ndarray,  # (n_samples, n_towers) bool, True where that tower is attacked
     window_size: int,
     stride: int = 1,
+    timestamps_s: np.ndarray | None = None,
+    max_gap_s: float = 0.2,
 ) -> TrainingSet:
     """Build the full feature table from one aligned recording."""
     shape = offset.shape
@@ -30,8 +32,24 @@ def build_training_set(
             raise ValueError(f"{name} has shape {arr.shape}, expected {shape}")
     n_towers = shape[1]
 
+    if timestamps_s is None:
+        stretches = find_locked_stretches(locked, window_size)
+    else:
+        timestamps_s = np.asarray(timestamps_s, dtype=float)
+        stretches = find_stretches(
+            timestamps_s,
+            min_length=window_size,
+            max_gap_s=max_gap_s,
+            locked=locked,
+        )
+    if not stretches:
+        raise ValueError(
+            f"No stretches >= {window_size} samples: {int(locked.all(axis=1).sum())} all-locked rows, "
+            f"max_gap_s={max_gap_s}. Check timestamp units and the locked mask."
+        )
+
     X_parts, y_parts, target_parts, stretch_parts = [], [], [], []
-    for stretch_id, (start, end) in enumerate(find_locked_stretches(locked, window_size)):
+    for stretch_id, (start, end) in enumerate(stretches):
         for target in range(n_towers):
             X, y = build_feature_matrix(
                 offset[start:end],

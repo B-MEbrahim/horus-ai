@@ -47,6 +47,26 @@ def test_no_usable_stretch_gives_empty_set():
     assert ts.X.shape == (0, N_ALL_FEATURES)
 
 
+def test_timestamp_gap_splits_windows():
+    offset, freq, delay, locked, attacked = _fake()
+    timestamps = np.arange(N, dtype=float) * 0.125
+    timestamps[30:] += 1.0
+    ts = build_training_set(
+        offset,
+        freq,
+        delay,
+        locked,
+        attacked,
+        window_size=W,
+        stride=S,
+        timestamps_s=timestamps,
+        max_gap_s=0.2,
+    )
+    per_tower = 5 + 5
+    assert ts.X.shape == (T * per_tower, N_ALL_FEATURES)
+    assert set(ts.stretch) == {0, 1}
+
+
 def test_shape_mismatch_raises():
     offset, freq, delay, locked, attacked = _fake()
     with pytest.raises(ValueError):
