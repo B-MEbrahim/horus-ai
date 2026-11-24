@@ -1,21 +1,34 @@
 """Offline detector training and artifact creation."""
 
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from .train import (
-        TrainingConfig,
-        TrainingResult,
-        load_training_artifact,
-        metadata_path_for,
-        train,
-    )
+from .prepare import (
+    AlignedRecording,
+    PreparedTrainingData,
+    TrainingConfig,
+    WindowRun,
+    load_aligned_recording,
+    prepare_training_data,
+)
+from .train import (
+    FittedDetector,
+    TrainingResult,
+    fit_detector,
+    load_training_artifact,
+    metadata_path_for,
+    train,
+)
 
 __all__ = [
+    "AlignedRecording",
+    "FittedDetector",
+    "PreparedTrainingData",
     "TrainingConfig",
     "TrainingResult",
+    "WindowRun",
+    "fit_detector",
+    "load_aligned_recording",
     "load_training_artifact",
     "metadata_path_for",
+    "prepare_training_data",
     "train",
 ]
 
@@ -25,5 +38,14 @@ def __getattr__(name):
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
     from importlib import import_module
 
-    training_module = import_module(".train", __name__)
+    prepare_names = {
+        "AlignedRecording",
+        "PreparedTrainingData",
+        "TrainingConfig",
+        "WindowRun",
+        "load_aligned_recording",
+        "prepare_training_data",
+    }
+    module_name = ".prepare" if name in prepare_names else ".train"
+    training_module = import_module(module_name, __name__)
     return getattr(training_module, name)
