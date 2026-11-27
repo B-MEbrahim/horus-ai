@@ -21,12 +21,15 @@ dev = [
     "pytest>=9.1.1",
 ]
 train = [
+    "darts>=0.48.1",
     "filterpy>=1.4.5",
     "mlflow>=3.17.0",
     "onnx>=1.23.2",
     "onnxruntime>=1.30.0",
     "pandas>=3.0.6",
+    "pyod>=3.6.9",
     "rich>=15.0.0",
+    "salesforce-merlion>=2.0.2",
 ]
 
 [build-system]
