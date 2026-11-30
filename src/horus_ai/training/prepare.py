@@ -40,7 +40,7 @@ class TrainingConfig(BaseModel):
     threshold_grid_size: int = Field(default=25, ge=2)
     debounce_values: tuple[int, ...] = (1, 2, 3, 5)
     attack: AttackConfig = Field(default_factory=AttackConfig)
-    attack_types: tuple[AttackType, ...] = ("sudden_jump", "gradual_drift")
+    attack_types: tuple[AttackType, ...] = ("sudden_jump",)
     attack_towers: tuple[int, ...] | None = None
     validation_attack_fraction: float = Field(default=0.5, ge=0, lt=1)
 

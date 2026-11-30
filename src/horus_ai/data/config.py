@@ -40,7 +40,7 @@ class AttackConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     enabled: bool = True
-    attack_type: Literal["sudden_jump", "gradual_drift"] = "gradual_drift"
+    attack_type: Literal["sudden_jump", "gradual_drift"] = "sudden_jump"
     start_s: float = Field(default=3600.0, ge=0)
     duration_s: float | None = Field(default=None, gt=0)
     affected_towers: list[int] = Field(default_factory=lambda: [0])

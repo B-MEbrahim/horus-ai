@@ -15,7 +15,7 @@ baseline:
 
 attack:
   enabled: true
-  attack_type: gradual_drift
+  attack_type: sudden_jump
   start_s: 3600
   duration_s: null
   affected_towers: [0]

@@ -34,6 +34,7 @@ def test_default_config_loads():
     cfg = load_config()
     assert cfg.n_samples == int(cfg.duration_s // cfg.network.sample_interval_s)
     assert cfg.attack.affected_towers  # not empty
+    assert cfg.attack.attack_type == "sudden_jump"
 
 
 def test_packaged_yaml_loads_with_its_schema():

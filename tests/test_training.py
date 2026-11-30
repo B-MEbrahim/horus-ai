@@ -42,6 +42,7 @@ def test_train_saves_detector_and_metadata_sidecar(tmp_path):
         tower: _write_tower(tmp_path / f"tower-{tower}.jsonl", tower)
         for tower in range(3)
     }
+    assert TrainingConfig().attack_types == ("sudden_jump",)
     config = TrainingConfig(
         feature=FeatureConfig(window_size=5, sample_rate_hz=8.0),
         detector=IsolationForestConfig(
@@ -51,8 +52,7 @@ def test_train_saves_detector_and_metadata_sidecar(tmp_path):
         ),
         threshold_grid_size=5,
         debounce_values=(1,),
-        attack=AttackConfig(push_rate_ns_per_s=20.0),
-        attack_types=("gradual_drift",),
+        attack=AttackConfig(jump_ns=20.0),
         attack_towers=(0,),
         # The tiny fixture is only 15 seconds long, so one episode scales to
         # thousands per hour; use a budget that is meaningful for this fixture.
@@ -69,6 +69,7 @@ def test_train_saves_detector_and_metadata_sidecar(tmp_path):
     assert result.metadata["window_size"] == 5
     assert result.metadata["n_consecutive"] == 1
     assert result.test_reports
+    assert set(result.test_reports) == {"sudden_jump:tower_0"}
     assert len(phases) == 7
 
     detector, metadata = load_training_artifact(artifact_path)
