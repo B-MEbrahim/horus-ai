@@ -17,14 +17,13 @@ from horus_ai.evaluation import (
 from horus_ai.features.window import ALL_FEATURE_NAMES, N_ALL_FEATURES
 from horus_ai.models.base import BaseDetector
 from horus_ai.models.isolation_forest import IsolationForestDetector
-from horus_ai.training.prepare import (
-    AlignedRecording,
+from horus_ai.training.train_configs import (
     PreparedTrainingData,
     TrainingConfig,
-    WindowRun,
-    load_aligned_recording,
-    prepare_training_data,
+    FittedDetector,
+    TrainingResult
 )
+from horus_ai.training.prepare import prepare_training_data
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -34,28 +33,6 @@ DEFAULT_TOWER_FILENAMES: dict[int, str] = {
     2: "ovs3_20261115T133840Z_onehour.jsonl",
     3: "ovs4_20261115T133840Z_onehour.jsonl",
 }
-
-
-@dataclass(frozen=True)
-class FittedDetector:
-    """Detector and operating-point outputs before artifact serialization."""
-
-    detector: BaseDetector
-    n_consecutive: int
-    validation_report: dict[str, Any]
-    test_reports: dict[str, dict[str, Any]]
-
-
-@dataclass(frozen=True)
-class TrainingResult:
-    """Outputs from a completed training run."""
-
-    artifact_path: Path
-    metadata_path: Path
-    detector: BaseDetector
-    metadata: dict[str, Any]
-    validation_report: dict[str, Any]
-    test_reports: dict[str, dict[str, Any]]
 
 
 def metadata_path_for(artifact_path: str | Path) -> Path:
