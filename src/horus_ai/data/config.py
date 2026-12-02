@@ -44,7 +44,7 @@ class AttackConfig(BaseModel):
     start_s: float = Field(default=3600.0, ge=0)
     duration_s: float | None = Field(default=None, gt=0)
     affected_towers: list[int] = Field(default_factory=lambda: [0])
-    jump_ns: float = Field(default=2000.0, gt=0)
+    jump_ns: float = Field(default=215000.0, gt=0)
     push_rate_ns_per_s: float = Field(default=2.0, gt=0)
 
     @field_validator("affected_towers")
