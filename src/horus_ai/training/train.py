@@ -255,8 +255,8 @@ def default_tower_paths(project_root: Path | None = None) -> dict[int, Path]:
     cwd = Path.cwd().resolve()
     paths: dict[int, Path] = {}
     for tower, filename in DEFAULT_TOWER_FILENAMES.items():
-        packaged = root / "datasets" / "clean" / filename
-        cwd_relative = cwd / "datasets" / "clean" / filename
+        packaged = root / "datasets" / "clean" / "onehour" / filename
+        cwd_relative = cwd / "datasets" / "clean"/ "onehour" / filename
         if packaged.is_file():
             paths[tower] = packaged
         elif cwd_relative.is_file():
