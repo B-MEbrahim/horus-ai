@@ -40,11 +40,11 @@ def test_attack_label_only_on_attacked_target():
     assert not ts.y[ts.target != 2].any()
 
 
-def test_no_usable_stretch_gives_empty_set():
+def test_no_usable_stretch_raises():
     offset, freq, delay, locked, attacked = _fake()
     locked[:] = False
-    ts = build_training_set(offset, freq, delay, locked, attacked, window_size=W)
-    assert ts.X.shape == (0, N_ALL_FEATURES)
+    with pytest.raises(ValueError):
+        build_training_set(offset, freq, delay, locked, attacked, window_size=W)
 
 
 def test_timestamp_gap_splits_windows():
