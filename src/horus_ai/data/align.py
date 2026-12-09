@@ -58,3 +58,36 @@ def align_towers(
     out.attrs["reused"] = reused
     out.attrs["dropped"] = n_before - len(out)
     return out
+
+
+def refine_alignment(aligned, tower_ids, *, max_lag=5, min_corr=0.5):
+    """Shift whole towers by a few rows so their shared noise lines up (peak correlation at lag 0)."""
+    def clip(x):
+        m = np.median(x); s = 1.4826 * np.median(np.abs(x - m))
+        return np.clip(x, m - 6 * s, m + 6 * s)
+
+    ref_id, n = tower_ids[0], len(aligned)
+    ref = clip(aligned[f"offset_ns_{ref_id}"].to_numpy(dtype=float))
+    shifts = {ref_id: 0}
+    for t in tower_ids[1:]:
+        x = clip(aligned[f"offset_ns_{t}"].to_numpy(dtype=float))
+        best_lag, best_r = 0, -1.0
+        for lag in range(-max_lag, max_lag + 1):          # compares x[t + lag] with ref[t]
+            u, v = (ref[:n - lag], x[lag:]) if lag >= 0 else (ref[-lag:], x[:n + lag])
+            r = np.corrcoef(u, v)[0, 1]
+            if r > best_r:
+                best_lag, best_r = lag, r
+        if best_r < min_corr:
+            raise ValueError(f"tower {t}: best correlation with tower {ref_id} is only {best_r:.2f}; cannot align")
+        shifts[t] = best_lag
+
+    out = aligned.copy()
+    for t, s in shifts.items():
+        if s:
+            for col in [c for c in out.columns if c.endswith(f"_{t}")]:
+                out[col] = out[col].shift(-s)              # new[t] = old[t + s]
+    lo = max(0, -min(shifts.values()))
+    hi = n - max(0, max(shifts.values()))
+    res = out.iloc[lo:hi].reset_index(drop=True)
+    res.attrs["row_shifts"] = shifts
+    return res
