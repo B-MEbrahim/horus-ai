@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Callable, Mapping, Sequence
 import numpy as np
 
-from horus_ai.data.align import align_towers
+from horus_ai.data.align import align_towers, refine_alignment
 from horus_ai.data.attacks import inject_attack
 from horus_ai.data.loader import load_tower_frames
 from horus_ai.features.dataset import build_feature_matrix
@@ -36,6 +36,7 @@ def load_aligned_recording(
         max_reused_frac=max_reused_frac,
     )
     tower_ids = tuple(sorted(frames))
+    aligned = refine_alignment(aligned, tower_ids)
 
     def columns(name: str) -> np.ndarray:
         return np.column_stack(
