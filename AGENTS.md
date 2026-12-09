@@ -1,0 +1,8 @@
+# Repository notes
+
+- Python 3.12+ package in `src/horus_ai`; use `uv` for environment and project commands. `uv sync` installs the default `dev` and `train` groups; Docker deliberately omits them to keep the serving image small.
+- Verification: `uv run pytest` (focused: `uv run pytest tests/test_<area>.py -q`), `uv build`, and `uv sync --no-editable` to check the built package and packaged YAML config. Tests use small inline data; they do not need recordings.
+- Main flow: `data` loads/aligns tower recordings, `features` builds windows, `training` prepares and evaluates a detector, `api` serves streaming predictions, and `evaluation` defines offline metrics. Align towers before building peer features; offline windows must stay within continuous, gap-free stretches (`features.stretches.find_stretches`).
+- Training CLI: `uv run python -m horus_ai.training.train --output artifacts/isolation_forest.joblib`; defaults expect recordings under `datasets/clean/onehour/` (datasets are git-ignored). Override individual recordings with repeatable `--tower ID=PATH`. Training writes a `.joblib.json` metadata sidecar with feature order and operating-point settings; keep model and serving feature/window configuration compatible.
+- Evaluation expects higher scores to mean more anomalous (invert sklearn `IsolationForest.score_samples`). Select threshold/debounce on validation data and report the chosen setting on held-out test data, not the same sweep data.
+- The telemetry agent's live mode posts batches to `/ingest`, but the FastAPI app exposes `/predict`; the live integration is unfinished and is not an end-to-end deployment path.
