@@ -27,3 +27,5 @@ datasets/
 .github/copilot-instructions.md
 
 artifacts/
+
+.ignore
