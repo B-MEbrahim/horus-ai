@@ -10,7 +10,7 @@ wheels/
 .venv
 
 # docs
-docs/
+docs/agent-install.md
 
 # tracking
 mlflow.db

@@ -1,0 +1,3 @@
+## Model Interface
+1. Higher score always means more anomalous. Libraries disagree on this. For example, scikit-learn's Isolation Forest gives lower values to anomalies. The wrapper flips signs so every model speaks the same language.
+2. The threshold is set automatically on clean data. You only have normal data, so you can't tune on attacks. Instead you say, "let 1% of normal data be flagged at most," and the base class computes the cutoff. That 1% is your target false positive rate.
