@@ -9,10 +9,13 @@ from horus_ai.data.loader import (
 )
 
 
-def _row(t, state="s2", kind="sample", offset=10.0, freq=1.0):
+def _row(
+    t, state="s2", kind="sample", offset=10.0, freq=1.0, gm_identity="gm1"
+):
     return {
         "kind": kind, "ts_mono": t, "ts_wall": 1e9 + t, "servo_state": state,
         "master_offset_ns": offset, "freq_ppb": freq, "path_delay_ns": 500.0,
+        "gm_identity": gm_identity,
     }
 
 
@@ -28,6 +31,21 @@ def test_frame_keeps_only_locked_samples_sorted(tmp_path):
     df = load_tower_frame(p)
     assert list(df.columns) == FRAME_COLUMNS
     assert list(df["ts_mono"]) == [1.0, 2.0]
+
+
+def test_loaders_drop_samples_without_grandmaster_identity(tmp_path):
+    p = _write(tmp_path / "t.jsonl", [
+        _row(1.0),
+        _row(2.0, gm_identity=None),
+        _row(3.0, gm_identity=""),
+        _row(4.0, gm_identity="  "),
+        _row(5.0),
+    ])
+
+    assert list(load_tower_frame(p)["ts_mono"]) == [1.0, 5.0]
+    t_s, offsets = load_tower_series(p)
+    assert list(t_s) == [0.0, 4.0]
+    assert list(offsets) == [10.0, 10.0]
 
 
 def test_frame_drops_rows_with_missing_values(tmp_path):

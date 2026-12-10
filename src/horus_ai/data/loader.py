@@ -7,15 +7,25 @@ import pandas as pd
 FRAME_COLUMNS = ["ts_mono", "ts_wall", "offset_ns", "freq_ppb", "path_delay_ns"]
 
 
-def load_tower_frame(path) -> pd.DataFrame:
-    """Read one tower's JSONL file -> DataFrame of its locked (s2) samples.
+def _locked_sample_mask(df: pd.DataFrame) -> pd.Series:
+    gm_identity = df["gm_identity"].fillna("").astype(str).str.strip()
+    return (
+        (df["kind"] == "sample")
+        & (df["servo_state"] == "s2")
+        & gm_identity.ne("")
+    )
 
-    Columns: ts_mono, ts_wall, offset_ns, freq_ppb, path_delay_ns.
-    Rows are sorted by ts_mono. A row with a missing value is dropped; the
-    hole it leaves is caught later by the gap rule.
+
+def load_tower_frame(path) -> pd.DataFrame:
+    """Read one tower's JSONL file -> DataFrame of valid locked samples.
+
+    A valid measurement is a ``kind=sample`` row with ``servo_state=s2`` and
+    a non-empty ``gm_identity``. Columns: ts_mono, ts_wall, offset_ns,
+    freq_ppb, path_delay_ns. Rows are sorted by ts_mono. A row with a missing
+    value is dropped; the hole it leaves is caught later by the gap rule.
     """
     df = pd.read_json(path, lines=True, convert_dates=False)
-    df = df[(df["kind"] == "sample") & (df["servo_state"] == "s2")]
+    df = df[_locked_sample_mask(df)]
     df = df.rename(columns={"master_offset_ns": "offset_ns"})
     df = df[FRAME_COLUMNS].dropna().astype(float).sort_values("ts_mono")
 
@@ -30,13 +40,15 @@ def load_tower_frames(paths: dict[int, Path]) -> dict[int, pd.DataFrame]:
 
 
 def load_tower_series(path) -> tuple[np.ndarray, np.ndarray]:
-    """Read one tower's JSONL file -> (t_s, offsets_ns) of its locked samples.
+    """Read one tower's JSONL file -> (t_s, offsets_ns) of its valid samples.
 
-    t_s counts seconds from this tower's own first locked sample, so it
-    cannot be used to line up different towers (use load_tower_frame).
+    Only ``kind=sample`` rows with ``servo_state=s2`` and a non-empty
+    ``gm_identity`` are measurements. t_s counts seconds from this tower's own
+    first valid sample, so it cannot line up different towers (use
+    load_tower_frame).
     """
     df = pd.read_json(path, lines=True, convert_dates=False)
-    df = df[(df["kind"] == "sample") & (df["servo_state"] == "s2")]
+    df = df[_locked_sample_mask(df)]
     df = (
         df[["ts_mono", "master_offset_ns"]]
         .dropna()
