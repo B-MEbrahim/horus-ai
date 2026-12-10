@@ -46,9 +46,11 @@ Current focus: the **sudden-jump** attack only. Gradual drift comes later.
 
 | If you are working on | Read first |
 |---|---|
-| Data loading, alignment, windowing, or pipeline risks | `docs/dataset-pipeline-review.md` |
-| Model/API design decisions | `docs/design-decisions.md` |
+| Data loading, alignment, windows, and features | `docs/data-pipeline-and-features.md` (planned); see `docs/dataset-pipeline-review.md` meanwhile |
+| Noise levels, natural steps, and detectable jump sizes | `docs/offset-statistics.md` (planned) |
+| Model results, baselines, and open problems | `docs/modeling-results.md` (planned) |
+| Project decisions and network-team confirmations | `docs/decisions.md` (planned); see `docs/design-decisions.md` meanwhile |
 | Telemetry-agent installation | `docs/agent-install.md` |
 | Experiment notes | `docs/experiments-log.md` (currently empty) |
 
-There is no current docs file for offset statistics or modeling results. Verify those against the valid recordings and current code; recompute results if recordings change.
+Numbers in future or existing notes apply only to the recordings they name. Verify them against the valid datasets and recompute results if recordings change.
