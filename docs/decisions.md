@@ -41,6 +41,7 @@ Purpose: one place for what was agreed, what was decided and why, and what is st
 | `BaseDetector` has no feature scaling. It keeps a `metadata_` dict that is saved with the model. | Serving reads window size and feature names from the artifact. |
 | Models in order: `BaseDetector` → Isolation Forest → others (One-Class SVM, LSTM autoencoder, Extended Kalman Filter). | Candidate models. Isolation Forest first because it needs no labels. |
 | Training split into `prepare.py` (data) and a separate fit script (model). | Keeps data preparation reusable across detectors. |
+| **ovs1 natural noise episodes:** accept the alarms (Option A). False-alarm budget is met on clean data outside disturbances; alarms during ovs1 episodes are expected, logged separately, and **not** treated as attacks. No suppression rule, no threshold tuning to hide them, no excluding ovs1 from the shared model. | A real attack on ovs1 could coincide with a natural episode, so suppressing alarms there risks missing an attack. ovs1 is a valid target since the attack hits one tower only. |
 
 ## 4. Serving and engineering (decided)
 
@@ -59,11 +60,10 @@ Purpose: one place for what was agreed, what was decided and why, and what is st
 
 ## 6. Open questions
 
-1. **ovs1 noise episodes:** train without them, accept the alarms, or add a rule? (They cause false alarms for every detector tried.)
-2. **Isolation Forest vs. simple detectors:** whether to keep the Isolation Forest, restrict its features, or use the step detector as the main method. See `docs/modeling-results.md`.
-3. **Window size:** only 30 samples has been tried. Small jumps seem to need much longer windows.
-4. **Gradual drift attack:** not studied yet.
-5. **Final false-alarm target:** the 1 per hour per tower default is not final.
-6. **Live integration:** the telemetry agent posts to `/ingest`, but the app exposes `/predict`.
-7. **Topology question** raised by the network team (towers taking time from a base-station OVS versus directly from the Grandmaster Clock). It changes where the attack lands. No final answer is recorded here.
-8. **Test recording:** no results from it are recorded yet.
+1. **Isolation Forest vs. simple detectors:** whether to keep the Isolation Forest, restrict its features, or use the step detector as the main method. See `docs/modeling-results.md`.
+2. **Window size:** only 30 samples has been tried. Small jumps seem to need much longer windows.
+3. **Gradual drift attack:** not studied yet.
+4. **Final false-alarm target:** the 1 per hour per tower default is not final.
+5. **Live integration:** the telemetry agent posts to `/ingest`, but the app exposes `/predict`.
+6. **Topology question** raised by the network team (towers taking time from a base-station OVS versus directly from the Grandmaster Clock). It changes where the attack lands. No final answer is recorded here.
+7. **Test recording:** no results from it are recorded yet.
