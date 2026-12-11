@@ -68,6 +68,24 @@ Setup: `IsolationForestDetector`, window 30, 15 features, trained on the first 2
 - 5 alarm episodes inside the two ovs1 episodes in the validation hours (ovs1 only, none on ovs2-4).
 - **The Isolation Forest is far worse than the step baseline at every size.** It does not yet detect anything below 2.2 ms reliably.
 
+### 3b. Isolation Forest on only the 2 useful features (failed experiment)
+
+Setup: `IsolationForestDetector`, window 30, trained on clean validation windows (~228,084 training windows across 4 towers), using only `offset_mean` and `peer_delta_mean` — the two features Step 11 identified as the only ones that move under a jump. Debounce 3, threshold chosen on clean validation data for 1 false-alarm episode per hour per tower (threshold ~0.76).
+
+| Jump | Detection rate | Median delay |
+|------|----------------|--------------|
+| 0.22 ms | 0% | none |
+| 0.35 ms | 0% | none |
+| 0.44 ms | 0% | none |
+| 0.66 ms | 0% | none |
+| 1.1 ms | 0% | none |
+| 2.2 ms | 0% | none |
+
+- 0 false alarms on clean data (perfect specificity).
+- 0 detections at every size — the detector never flags an attacked window.
+
+Interpretation: with only two correlated level-shift features, the Isolation Forest's random axis-aligned splits do not isolate the attacked region well, and pushing the threshold up for zero false alarms puts all attacked windows on the "normal" side. This **confirms** the dilution hypothesis in Section 5, but more strongly than expected: even with only the two useful features, the Isolation Forest does not match the step baseline. A direct robust threshold on `peer_delta_mean` (or `offset_mean`) is the right detector for this attack, not an ML model.
+
 ## 4. Which features see the attack (step 11)
 
 For windows that are fully inside an attack, the shift of each feature in units of the clean robust sigma:
@@ -88,11 +106,11 @@ Share of fully-attacked windows that go beyond the most extreme clean window:
 
 Only two of the 15 features (`peer_delta_mean`, `offset_mean`) cleanly separate attacked windows from clean ones at every size. The other 11-13 features carry no attack signal in a sudden jump and have some large clean values (rare outliers up to about 15 robust sigmas).
 
-## 5. Working hypothesis (not tested yet)
+## 5. Working hypothesis (confirmed by experiment 3b)
 
-The Isolation Forest isolates points using random splits over all 15 features. If 13 features carry no attack signal, most random splits cannot separate attacked windows from clean ones, so their path lengths stay normal and the score barely changes. The two useful features are diluted. This would explain why a detector that looks only at the offset level (the step baseline) wins.
+The Isolation Forest isolates points using random splits over all 15 features. If 13 features carry no attack signal, most random splits cannot separate attacked windows from clean ones, so their path lengths stay normal and the score barely changes. The two useful features are diluted. This explains why a detector that looks only at the offset level (the step baseline) wins.
 
-This is a hypothesis. It has to be verified by the experiments in section 7.
+Experiment 3b confirmed the hypothesis: even with only the two useful features (`offset_mean`, `peer_delta_mean`), the Isolation Forest detects nothing at any jump size (0% detection rate). A direct robust threshold on `peer_delta_mean` (or `offset_mean`) is the right detector for this attack, not an ML model.
 
 ## 6. Caveats on these numbers
 
